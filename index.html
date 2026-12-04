@@ -204,6 +204,14 @@
       background: #201d15 !important;
     }
 
+    .login-input:-webkit-autofill,
+    .login-input:-webkit-autofill:hover,
+    .login-input:-webkit-autofill:focus {
+      -webkit-text-fill-color: #ffffff !important;
+      -webkit-box-shadow: 0 0 0 1000px #1b1b1b inset !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
     .login-input.has-toggle {
       padding-right: 54px !important;
     }
@@ -1299,7 +1307,7 @@
       </g>
     </svg>
 
-    <form class="login-card" id="loginForm" onsubmit="return handleLogin(event);">
+    <form class="login-card" id="loginForm" autocomplete="off" onsubmit="return handleLogin(event);">
       <div class="login-brand">
         <svg width="118" height="70" viewBox="0 0 180 108" xmlns="http://www.w3.org/2000/svg">
           <g fill="#d5b15d">
@@ -1334,13 +1342,13 @@
 
       <div class="login-field">
         <label for="loginUserId">User ID</label>
-        <input class="login-input" id="loginUserId" type="text" autocomplete="username" placeholder="Enter User ID" required />
+        <input class="login-input" id="loginUserId" name="em_bill_uid" type="text" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Enter User ID" required />
       </div>
 
       <div class="login-field">
         <label for="loginPassword">Password</label>
         <div class="login-input-wrap">
-          <input class="login-input has-toggle" id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter Password" required />
+          <input class="login-input has-toggle" id="loginPassword" name="em_bill_pwd" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Enter Password" required />
           <button type="button" class="toggle-pass-btn" id="togglePassBtn" onclick="togglePasswordVisibility()">Show</button>
         </div>
       </div>
