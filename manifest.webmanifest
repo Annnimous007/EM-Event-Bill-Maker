@@ -1,0 +1,16 @@
+{
+  "name": "EM Events - Cash Bill Maker",
+  "short_name": "EM Bill Maker",
+  "description": "EM Events Cash Bill Maker with Saved Bills, Print/PDF, and PNG Export.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060606",
+  "theme_color": "#060606",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

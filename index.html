@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=4.0, user-scalable=yes" />
+  <meta name="theme-color" content="#060606" />
+  <title>EM Events - Cash Bill Maker</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <style>
+    :root {
+      --gold: #c9a44c;
+      --gold-light: #e1c378;
+      --gold-text: #9e7b39;
+      --black: #060606;
+      --ink: #1a1a1a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #e9ecf1;
+      color: var(--ink);
+      font-family: 'Segoe UI', 'Roboto', 'Calibri', Arial, sans-serif;
+      padding: 0 0 24px;
+    }
+
+    /* ================= TOOLBAR ================= */
+    .toolbar-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #060606;
+      border-bottom: 1px solid #c9a44c66;
+      padding: 8px 10px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .toolbar button {
+      border: 0;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 1 1 auto;
+      text-align: center;
+    }
+
+    .toolbar button:disabled {
+      opacity: 0.6;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #c79f44, #e2c275);
+      color: #0b0b0b;
+    }
+
+    .btn-save {
+      background: #1b3b28;
+      color: #b9f5cf;
+      border: 1px solid #35754e !important;
+    }
+
+    .btn-old {
+      background: #1e1910;
+      color: #e8cb80;
+      border: 1px solid #c9a44c88 !important;
+    }
+
+    .btn-dark {
+      background: #202020;
+      color: #f5f5f5;
+      border: 1px solid #444 !important;
+    }
+
+    .btn-secondary {
+      background: #2c2c2c;
+      color: #e6e6e6;
+      border: 1px solid #3f3f3f !important;
+    }
+
+    .btn-logout {
+      background: #3d1818;
+      color: #ffcccc;
+      border: 1px solid #7a2e2e !important;
+    }
+
+    /* ================= LOGIN SCREEN ================= */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: #060606;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .login-overlay.active {
+      display: flex;
+    }
+
+    .login-bg-svg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .login-card {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 390px);
+      background: #101010;
+      border: 1px solid #c9a44c88;
+      border-radius: 14px;
+      padding: 26px 22px 22px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
+      color: #f5f5f5;
+    }
+
+    .login-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .login-subtitle {
+      margin-top: 8px;
+      padding: 4px 14px;
+      border: 1px solid #c9a44c88;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #e2c275;
+      background: #1a150b;
+    }
+
+    .login-heading {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 16px;
+    }
+
+    .login-field {
+      margin-bottom: 13px;
+    }
+
+    .login-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #d6c396;
+      margin-bottom: 5px;
+    }
+
+    .login-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .login-input {
+      width: 100%;
+      background: #1b1b1b !important;
+      color: #ffffff !important;
+      border: 1px solid #3c3c3c !important;
+      border-radius: 8px;
+      padding: 11px 12px !important;
+      font-size: 14px;
+    }
+
+    .login-input:focus {
+      border-color: #c9a44c !important;
+      background: #201d15 !important;
+    }
+
+    .login-input.has-toggle {
+      padding-right: 54px !important;
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 8px;
+      background: #2b2b2b;
+      color: #e2c275;
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .login-error {
+      display: none;
+      background: #3b1717;
+      color: #ffd0d0;
+      border: 1px solid #8c3434;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .login-error.show {
+      display: block;
+    }
+
+    .login-submit-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      background: linear-gradient(135deg, #c79f44, #e4c578);
+      color: #090909;
+      margin-top: 4px;
+    }
+
+    .login-footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: #8f949e;
+      margin-top: 14px;
+    }
+
+    .app-shell.locked {
+      display: none;
+    }
+
+    .toolbar-sub {
+      max-width: 210mm;
+      margin: 5px auto 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: #d6c396;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .editing-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #2a210f;
+      color: #f2d58a;
+      border: 1px solid #c9a44c99;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .editing-pill.visible {
+      display: inline-flex;
+    }
+
+    .editing-pill button {
+      background: #c9a44c;
+      color: #0b0b0b;
+      border: 0;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .zoom-pill {
+      background: #1b1b1b;
+      color: #e2c275;
+      border: 1px solid #c9a44c66;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Toast banner for quick feedback */
+    .toast-banner {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111111;
+      color: #f3d78e;
+      border: 1px solid #c9a44c;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= MODALS (OLD BILLS & PREVIEW) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(100%, 720px);
+      max-height: 90vh;
+      background: #121212;
+      color: #f5f5f5;
+      border: 1px solid #c9a44c88;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-card.preview-wide {
+      width: min(100%, 860px);
+    }
+
+    .modal-header {
+      padding: 12px 14px;
+      background: #080808;
+      border-bottom: 1px solid #c9a44c55;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #e8cb80;
+    }
+
+    .modal-close {
+      background: #272727;
+      color: #ffffff;
+      border: 1px solid #444;
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-search-bar {
+      padding: 10px 14px;
+      background: #161616;
+      border-bottom: 1px solid #2a2a2a;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .modal-search-input {
+      flex: 1;
+      background: #222222 !important;
+      color: #ffffff !important;
+      border: 1px solid #3f3f3f !important;
+      border-radius: 7px;
+      padding: 8px 11px !important;
+      font-size: 13.5px;
+    }
+
+    .modal-search-input::placeholder {
+      color: #8f96a3 !important;
+    }
+
+    .modal-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: #9aa1ad;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .bill-card {
+      background: #1b1b1b;
+      border: 1px solid #333333;
+      border-radius: 9px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .bill-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .bill-card-customer {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .bill-card-total {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #e5c470;
+      white-space: nowrap;
+    }
+
+    .bill-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: #b7bec9;
+    }
+
+    .bill-badge {
+      background: #2a2314;
+      color: #e2c275;
+      border: 1px solid #c9a44c55;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-weight: 700;
+    }
+
+    .bill-card-summary {
+      font-size: 12px;
+      color: #939aa6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bill-card-actions {
+      display: flex;
+      gap: 7px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .bill-card-actions button {
+      border: 0;
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1 1 auto;
+    }
+
+    .act-view {
+      background: #2a2a2a;
+      color: #f2f2f2;
+      border: 1px solid #454545 !important;
+    }
+
+    .act-edit {
+      background: linear-gradient(135deg, #c79f44, #e2c275);
+      color: #0d0d0d;
+    }
+
+    .act-delete {
+      background: #5c1f1f;
+      color: #ffd5d5;
+      border: 1px solid #8a3434 !important;
+    }
+
+    .preview-actions-bar {
+      padding: 9px 14px;
+      background: #171717;
+      border-bottom: 1px solid #2b2b2b;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-actions-bar button {
+      border: 0;
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1 1 auto;
+    }
+
+    .preview-scroll {
+      padding: 10px;
+      background: #d8dde6;
+      overflow: auto;
+      flex: 1;
+    }
+
+    /* ================= A4 PAPER ================= */
+    .sheet-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding: 10px 8px 0;
+    }
+
+    .page {
+      position: relative;
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+    }
+
+    /* ================= HEADER ================= */
+    .header-wrap {
+      position: relative;
+      width: 210mm;
+      height: 57mm;
+      flex-shrink: 0;
+    }
+
+    .header-bg-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 210mm;
+      height: 57mm;
+      display: block;
+    }
+
+    .header-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 46mm;
+      display: flex;
+      align-items: center;
+      padding: 2mm 10mm 0 10mm;
+    }
+
+    .header-logo-zone {
+      width: 59%;
+      display: flex;
+      justify-content: flex-end;
+      padding-right: 5.5mm;
+      padding-top: 0.5mm;
+    }
+
+    .brand-lockup {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .header-divider {
+      width: 0.3mm;
+      height: 33mm;
+      background: rgba(212, 175, 90, 0.25);
+      margin-right: 6mm;
+      margin-top: 1mm;
+      flex-shrink: 0;
+    }
+
+    .header-contact-zone {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2.8mm;
+      color: #ffffff;
+      padding-top: 1mm;
+    }
+
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 2.8mm;
+    }
+
+    .contact-row.address-row {
+      align-items: flex-start;
+      margin-top: 0.4mm;
+    }
+
+    .contact-icon {
+      width: 5.2mm;
+      height: 5.2mm;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .contact-row.address-row .contact-icon {
+      margin-top: 1.8mm;
+    }
+
+    .phone-text {
+      font-size: 11.2pt;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      color: #ffffff;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .ig-text {
+      font-size: 9.8pt;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: #f3f3f3;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .addr-text {
+      font-size: 9pt;
+      font-weight: 400;
+      color: #e9e9e9;
+      line-height: 1.38;
+    }
+
+    .cash-bill-label {
+      position: absolute;
+      left: 50%;
+      top: 46.8mm;
+      transform: translateX(-50%);
+      z-index: 3;
+      font-size: 13.5pt;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #dfbe6f;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    /* ================= BODY ================= */
+    .body-area {
+      flex: 1;
+      padding: 3.8mm 10.5mm 2.5mm 10.5mm;
+      display: flex;
+      flex-direction: column;
+    }
+
+    input, textarea {
+      font-family: 'Calibri', 'Roboto', 'Segoe UI', Arial, sans-serif;
+      color: #161616;
+      background: transparent;
+      border: 0;
+      outline: none;
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #b4bac4;
+    }
+
+    input:focus, textarea:focus {
+      background: rgba(201, 164, 76, 0.10);
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Customer & Invoice Meta */
+    .meta-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12mm;
+      margin-bottom: 4.2mm;
+    }
+
+    .to-block {
+      flex: 1.38;
+      display: flex;
+      flex-direction: column;
+      gap: 1.8mm;
+    }
+
+    .field-line-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5mm;
+      min-height: 5.6mm;
+    }
+
+    .field-label {
+      font-size: 10.5pt;
+      font-weight: 600;
+      color: #222222;
+      line-height: 1.1;
+      white-space: nowrap;
+      padding-bottom: 0.4mm;
+    }
+
+    .line-input {
+      flex: 1;
+      width: 100%;
+      height: 5.4mm;
+      font-size: 10.5pt;
+      border-bottom: 0.3mm solid #444444;
+      padding: 0 1mm 0.4mm;
+      line-height: 1.2;
+    }
+
+    .full-line-input {
+      width: 100%;
+      height: 5.4mm;
+      font-size: 10.5pt;
+      border-bottom: 0.3mm solid #444444;
+      padding: 0 1mm 0.4mm;
+      line-height: 1.2;
+    }
+
+    .invoice-block {
+      flex: 0.92;
+      display: flex;
+      flex-direction: column;
+      gap: 2mm;
+    }
+
+    .date-lines {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      gap: 1.4mm;
+    }
+
+    .date-input {
+      flex: 1;
+      width: 100%;
+      height: 5.4mm;
+      font-size: 10.5pt;
+      text-align: center;
+      border-bottom: 0.3mm solid #444444;
+      padding-bottom: 0.4mm;
+    }
+
+    .date-slash {
+      font-size: 11pt;
+      font-weight: 500;
+      color: #333333;
+      line-height: 1.05;
+      padding-bottom: 0.2mm;
+    }
+
+    /* ================= BILLING TABLE ================= */
+    .table-container {
+      width: 100%;
+      border: 0.32mm solid #333333;
+      border-radius: 0 0 2mm 2mm;
+      overflow: hidden;
+    }
+
+    table.bill-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    table.bill-table col.col-sno {
+      width: 7.4%;
+    }
+
+    table.bill-table col.col-part {
+      width: 69.1%;
+    }
+
+    table.bill-table col.col-amt {
+      width: 23.5%;
+    }
+
+    table.bill-table thead tr {
+      background: #050505;
+      color: #ffffff;
+      height: 8.6mm;
+    }
+
+    table.bill-table thead th {
+      font-size: 10.5pt;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+      padding: 0 2mm;
+      letter-spacing: 0.02em;
+      border-bottom: 0.32mm solid #222222;
+    }
+
+    table.bill-table thead th + th {
+      border-left: 0.28mm solid rgba(255, 255, 255, 0.42);
+    }
+
+    table.bill-table tbody tr.item-row {
+      height: 7.45mm;
+    }
+
+    table.bill-table tbody tr.item-row td {
+      border-bottom: 0.28mm solid #444444;
+      vertical-align: middle;
+      padding: 0;
+    }
+
+    table.bill-table tbody tr.item-row td + td {
+      border-left: 0.28mm solid #444444;
+    }
+
+    table.bill-table tbody td.sno-cell {
+      text-align: center;
+      font-family: 'Georgia', 'Noto Serif', 'Times New Roman', serif;
+      font-size: 10pt;
+      color: #1d1d1d;
+    }
+
+    .part-cell-inner {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 0.4mm 2mm;
+    }
+
+    .part-input {
+      width: 100%;
+      height: 5.2mm;
+      min-height: 5.2mm;
+      resize: none;
+      font-size: 10pt;
+      line-height: 1.25;
+      overflow: hidden;
+      padding: 0.5mm 6mm 0.2mm 0.5mm;
+    }
+
+    .part-value-print {
+      width: 100%;
+      font-size: 10pt;
+      line-height: 1.25;
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 0.4mm 0.5mm;
+      color: #161616;
+    }
+
+    .remove-row {
+      position: absolute;
+      right: 1.2mm;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4.8mm;
+      height: 4.8mm;
+      border: 0;
+      border-radius: 50%;
+      background: #b93838;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.28;
+    }
+
+    tr.item-row:focus-within .remove-row,
+    tr.item-row:hover .remove-row {
+      opacity: 0.95;
+    }
+
+    .amt-cell-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 100%;
+      padding: 0 2.5mm 0 3.2mm;
+      gap: 1.2mm;
+    }
+
+    .rupee-prefix {
+      font-size: 10.5pt;
+      color: #222222;
+      flex-shrink: 0;
+    }
+
+    .amount-input {
+      width: 100%;
+      height: 6.2mm;
+      font-size: 10.5pt;
+      text-align: right;
+      padding-right: 0.5mm;
+    }
+
+    .amount-value-print {
+      font-size: 10.5pt;
+      text-align: right;
+      color: #161616;
+    }
+
+    table.bill-table tbody tr.total-row {
+      height: 8.4mm;
+    }
+
+    table.bill-table tbody tr.total-row td {
+      vertical-align: middle;
+      padding: 0;
+      height: 8.4mm;
+    }
+
+    .total-wrap {
+      display: flex;
+      justify-content: flex-end;
+      align-items: stretch;
+      width: 100%;
+      height: 8.4mm;
+    }
+
+    .total-badge {
+      width: 22mm;
+      background: #050505;
+      color: #ffffff;
+      font-size: 10.5pt;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    table.bill-table tbody tr.total-row td.total-amt-cell {
+      border-left: 0.28mm solid #444444;
+      padding: 0 2.5mm 0 3.2mm;
+    }
+
+    .total-amt-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      font-size: 10.8pt;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    /* ================= LOWER INFO AREA ================= */
+    .lower-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 3mm;
+      margin-bottom: 1.2mm;
+      height: 27mm;
+    }
+
+    .notes-box {
+      width: 72mm;
+      height: 23.5mm;
+      border: 0.28mm solid #666666;
+      border-radius: 2.2mm;
+      padding: 1.8mm 3mm 2mm 3mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .notes-title {
+      font-size: 9pt;
+      font-weight: 700;
+      color: #222222;
+    }
+
+    .notes-input {
+      width: 100%;
+      height: 4.4mm;
+      font-size: 8.8pt;
+      border-bottom: 0.32mm dotted #7e7e7e;
+      padding: 0 0.5mm 0.2mm;
+      line-height: 1.2;
+    }
+
+    .thank-you-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4mm;
+    }
+
+    .thank-you-text {
+      font-family: 'Monotype Corsiva', 'Dancing Script', 'Lucida Calligraphy', cursive;
+      font-size: 20pt;
+      font-style: italic;
+      color: #9e7b39;
+      line-height: 1.1;
+      margin-bottom: 1.6mm;
+    }
+
+    .thank-you-ornament {
+      display: flex;
+      align-items: center;
+      width: 40mm;
+      gap: 1.5mm;
+    }
+
+    .orn-line {
+      flex: 1;
+      height: 0.25mm;
+      background: #bfa162;
+    }
+
+    .orn-dot {
+      width: 1.3mm;
+      height: 1.3mm;
+      border-radius: 50%;
+      background: #bfa162;
+    }
+
+    .lower-v-divider {
+      width: 0.25mm;
+      height: 19.5mm;
+      background: #999999;
+      margin-right: 7mm;
+    }
+
+    .sign-col {
+      width: 53mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-top: 6mm;
+    }
+
+    .sign-line {
+      width: 100%;
+      height: 0.3mm;
+      background: #444444;
+      margin-bottom: 2.2mm;
+    }
+
+    .sign-company {
+      font-size: 9.8pt;
+      color: #1f1f1f;
+      margin-bottom: 1.8mm;
+    }
+
+    .sign-company strong {
+      font-weight: 700;
+    }
+
+    .sign-role {
+      font-size: 9.5pt;
+      color: #2c2c2c;
+    }
+
+    /* ================= FOOTER ================= */
+    .footer-wrap {
+      position: relative;
+      width: 210mm;
+      height: 41.5mm;
+      flex-shrink: 0;
+    }
+
+    .footer-bg-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 210mm;
+      height: 41.5mm;
+      display: block;
+    }
+
+    .footer-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 2mm;
+    }
+
+    .footer-contacts {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.8mm;
+      margin-top: 1.6mm;
+    }
+
+    .footer-line-row {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer-side-rule {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      width: 62mm;
+    }
+
+    .footer-side-rule.left {
+      left: 0;
+    }
+
+    .footer-side-rule.right {
+      right: 0;
+    }
+
+    .side-bar {
+      flex: 1;
+      height: 0.28mm;
+      background: #c5a050;
+    }
+
+    .side-dot {
+      width: 1.3mm;
+      height: 1.3mm;
+      border-radius: 50%;
+      background: #c5a050;
+      flex-shrink: 0;
+    }
+
+    .footer-contact-item {
+      display: flex;
+      align-items: center;
+      gap: 2.4mm;
+    }
+
+    .footer-phone-text {
+      font-size: 9.8pt;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.015em;
+    }
+
+    .footer-ig-text {
+      font-size: 9pt;
+      font-weight: 500;
+      color: #f0f0f0;
+      letter-spacing: 0.01em;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      html, body {
+        width: 210mm;
+        height: 297mm;
+        padding: 0;
+        background: #ffffff;
+      }
+
+      .toolbar-sticky,
+      .modal-backdrop,
+      .toast-banner,
+      .login-overlay,
+      .remove-row {
+        display: none !important;
+      }
+
+      .sheet-scroll {
+        overflow: visible;
+        padding: 0;
+      }
+
+      .page {
+        width: 210mm;
+        min-height: 296.5mm;
+        height: auto;
+        margin: 0;
+        box-shadow: none;
+        zoom: 1 !important;
+        overflow: visible;
+      }
+
+      input, textarea {
+        background: transparent !important;
+      }
+
+      input::placeholder,
+      textarea::placeholder {
+        color: transparent !important;
+      }
+
+      tr.item-row {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div class="login-overlay" id="loginOverlay" aria-hidden="true">
+    <svg class="login-bg-svg" viewBox="0 0 400 800" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="#9e8145" stroke-opacity="0.16" stroke-width="0.9">
+        <path d="M -20,80 C 90,140 180,20 290,90 C 360,130 410,60 440,100" />
+        <path d="M -20,130 C 100,190 190,70 300,140 C 370,180 410,110 440,150" />
+        <path d="M -20,620 C 90,680 180,560 290,630 C 360,670 410,600 440,640" />
+        <path d="M -20,670 C 100,730 190,610 300,680 C 370,720 410,650 440,690" />
+      </g>
+    </svg>
+
+    <form class="login-card" id="loginForm" onsubmit="return handleLogin(event);">
+      <div class="login-brand">
+        <svg width="118" height="70" viewBox="0 0 180 108" xmlns="http://www.w3.org/2000/svg">
+          <g fill="#d5b15d">
+            <rect x="82.8" y="2" width="3.4" height="19.5" rx="0.3" />
+            <rect x="77" y="7.8" width="15" height="3.2" rx="0.3" />
+          </g>
+          <path fill="#f5f5f5" d="
+            M 26,28 L 76,28 L 78,42 L 75.2,42
+            C 73.2,34.8 68.5,32.2 59.5,32.2 L 45.2,32.2 L 45.2,57.5 L 57.5,57.5
+            C 62.2,57.5 64.5,55.8 65.5,51.2 L 68.2,51.2 L 68.2,69 L 65.5,69
+            C 64.5,64.2 62.2,62.3 57.5,62.3 L 45.2,62.3 L 45.2,91.8 L 61.5,91.8
+            C 70.8,91.8 75.8,88.8 78.6,79.5 L 81.4,79.5 L 78.8,96.5 L 26,96.5
+            L 26,93.8 C 31.8,93.2 34.2,90.8 34.2,85.2 L 34.2,39.2
+            C 34.2,33.6 31.8,31.2 26,30.6 Z" />
+          <path fill="#f5f5f5" d="
+            M 82.5,28 L 103.5,28 L 122.2,78.8 L 141.5,28 L 161,28 L 161,30.6
+            C 155.4,31.2 153.2,33.8 153.2,39.5 L 153.2,87.5
+            C 153.2,93.8 155.8,97.2 162.5,99.5 L 162.5,101.8 L 135.8,96.5
+            L 135.8,93.8 C 141.2,93.2 142.8,90.6 142.8,84.8 L 142.8,39.2
+            L 120.5,96.5 L 117.5,96.5 L 95.8,39.8 L 95.8,84.8
+            C 95.8,90.6 98.2,93.2 104.2,93.8 L 104.2,96.5 L 82.5,96.5
+            L 82.5,93.8 C 88.2,93.2 90.4,90.6 90.4,84.8 L 90.4,39.5
+            C 90.4,33.8 88.2,31.2 82.5,30.6 Z" />
+        </svg>
+        <div style="font-size: 16px; font-weight: 700; letter-spacing: 0.44em; color: #ffffff; margin-top: 2px; margin-right: -0.44em;">Events</div>
+        <div class="login-subtitle">CASH BILL MAKER</div>
+      </div>
+
+      <h2 class="login-heading">Sign In to Continue</h2>
+
+      <div class="login-error" id="loginError">Invalid User ID or Password.</div>
+
+      <div class="login-field">
+        <label for="loginUserId">User ID</label>
+        <input class="login-input" id="loginUserId" type="text" autocomplete="username" placeholder="Enter User ID" required />
+      </div>
+
+      <div class="login-field">
+        <label for="loginPassword">Password</label>
+        <div class="login-input-wrap">
+          <input class="login-input has-toggle" id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter Password" required />
+          <button type="button" class="toggle-pass-btn" id="togglePassBtn" onclick="togglePasswordVisibility()">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" class="login-submit-btn">Sign In</button>
+      <div class="login-footer-note">EM Events Management • Chennai</div>
+    </form>
+  </div>
+
+  <div class="app-shell locked" id="appShell">
+
+  <div class="toolbar-sticky">
+    <div class="toolbar">
+      <button type="button" class="btn-primary" onclick="addRow()">+ Row</button>
+      <button type="button" class="btn-save" id="saveBillBtn" onclick="saveCurrentBill(false)">Save Bill</button>
+      <button type="button" class="btn-old" id="oldBillsBtn" onclick="openOldBillsModal()">View Old Bills (0)</button>
+      <button type="button" class="btn-dark" onclick="handlePrint()">Print / PDF</button>
+      <button type="button" class="btn-dark" id="saveImgBtn" onclick="handleSaveImage(false)">Save PNG</button>
+      <button type="button" class="btn-dark" id="shareImgBtn" onclick="handleSaveImage(true)">Share</button>
+      <button type="button" class="btn-secondary" onclick="resetBill()">New / Clear</button>
+      <button type="button" class="btn-logout" onclick="handleLogout()">Logout</button>
+    </div>
+    <div class="toolbar-sub">
+      <div class="status-group">
+        <span>Generated bills auto-save to Old Bills.</span>
+        <span class="editing-pill" id="editingPill">
+          <span id="editingLabel">Editing saved bill</span>
+          <button type="button" onclick="startNewFromEdit()">New Bill</button>
+        </span>
+      </div>
+      <button type="button" class="zoom-pill" id="zoomBtn" onclick="toggleZoom()">Zoom: Fit</button>
+    </div>
+  </div>
+
+  <div class="sheet-scroll">
+    <main class="page" id="bill">
+
+      <!-- ==================== HEADER ==================== -->
+      <header class="header-wrap">
+        <svg class="header-bg-svg" viewBox="0 0 210 57" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="headerShapeClip">
+              <path d="M 0,0 L 210,0 L 210,45.2 L 143.5,45.2 L 134.5,54.2 L 75.5,54.2 L 66.5,45.2 L 0,45.2 Z" />
+            </clipPath>
+            <linearGradient id="goldStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#b99344" />
+              <stop offset="50%" stop-color="#e1c378" />
+              <stop offset="100%" stop-color="#b99344" />
+            </linearGradient>
+          </defs>
+
+          <path d="M 0,0 L 210,0 L 210,45.2 L 143.5,45.2 L 134.5,54.2 L 75.5,54.2 L 66.5,45.2 L 0,45.2 Z" fill="#060606" />
+
+          <g clip-path="url(#headerShapeClip)" fill="none" stroke="#9e8145" stroke-opacity="0.21" stroke-width="0.27">
+            <path d="M -10,2 C 18,14 35,-2 62,10 C 85,20 105,2 135,12 C 165,22 188,4 220,14" />
+            <path d="M -10,6 C 18,18 35,2 62,14 C 85,24 105,6 135,16 C 165,26 188,8 220,18" />
+            <path d="M -10,11 C 16,23 36,6 64,19 C 87,29 108,11 138,21 C 167,30 190,13 220,23" />
+            <path d="M -10,16 C 14,28 38,11 66,24 C 90,34 112,16 141,26 C 170,35 192,18 220,28" />
+            <path d="M -10,21 C 14,33 40,17 68,29 C 93,39 116,22 144,31 C 173,40 195,24 220,33" />
+            <path d="M -10,26 C 15,38 42,22 70,34 C 96,44 120,27 148,36 C 176,45 198,29 220,38" />
+            <path d="M -10,31 C 17,43 44,27 72,39 C 99,49 124,32 152,41 C 180,50 200,34 220,43" />
+            <path d="M -10,36 C 18,47 46,32 75,44 C 102,54 128,37 156,46 C 183,54 202,39 220,48" />
+            <path d="M -10,41 C 20,51 48,37 78,49 C 105,58 131,42 160,51 C 185,57 204,44 220,52" />
+            <path d="M -6,-2 C 12,10 28,-1 44,12 C 56,22 36,38 14,36 C 2,35 -4,26 -10,22" />
+            <path d="M 4,-4 C 20,7 34,-3 49,9 C 60,18 45,32 24,30 C 12,29 2,21 -8,16" />
+            <path d="M 16,-5 C 30,4 44,-4 57,7 C 66,15 54,26 35,24" />
+            <path d="M -8,32 C 8,40 24,46 42,42 C 56,39 64,31 74,34" />
+            <path d="M 155,-4 C 175,8 192,-2 214,12" />
+            <path d="M 165,-4 C 185,12 198,10 218,24" />
+            <path d="M 148,3 C 170,18 186,28 216,38" />
+            <path d="M 172,22 C 190,32 198,38 215,44" />
+          </g>
+
+          <path d="M 0,45.2 L 66.5,45.2 L 75.5,54.2 L 134.5,54.2 L 143.5,45.2 L 210,45.2"
+                fill="none" stroke="url(#goldStroke)" stroke-width="0.62" stroke-linejoin="miter" />
+
+          <polyline points="69.8,45.3 76.6,52.8 133.4,52.8 140.2,45.3"
+                    fill="none" stroke="url(#goldStroke)" stroke-width="0.38" stroke-linejoin="miter" />
+        </svg>
+
+        <div class="header-content">
+          <div class="header-logo-zone">
+            <div class="brand-lockup">
+              <svg width="47mm" height="27.5mm" viewBox="0 0 180 108" xmlns="http://www.w3.org/2000/svg">
+                <g fill="#d5b15d">
+                  <rect x="82.8" y="2" width="3.4" height="19.5" rx="0.3" />
+                  <rect x="77" y="7.8" width="15" height="3.2" rx="0.3" />
+                </g>
+                <path fill="#f5f5f5" d="
+                  M 26,28 L 76,28 L 78,42 L 75.2,42
+                  C 73.2,34.8 68.5,32.2 59.5,32.2 L 45.2,32.2 L 45.2,57.5 L 57.5,57.5
+                  C 62.2,57.5 64.5,55.8 65.5,51.2 L 68.2,51.2 L 68.2,69 L 65.5,69
+                  C 64.5,64.2 62.2,62.3 57.5,62.3 L 45.2,62.3 L 45.2,91.8 L 61.5,91.8
+                  C 70.8,91.8 75.8,88.8 78.6,79.5 L 81.4,79.5 L 78.8,96.5 L 26,96.5
+                  L 26,93.8 C 31.8,93.2 34.2,90.8 34.2,85.2 L 34.2,39.2
+                  C 34.2,33.6 31.8,31.2 26,30.6 Z" />
+                <path fill="#f5f5f5" d="
+                  M 82.5,28 L 103.5,28 L 122.2,78.8 L 141.5,28 L 161,28 L 161,30.6
+                  C 155.4,31.2 153.2,33.8 153.2,39.5 L 153.2,87.5
+                  C 153.2,93.8 155.8,97.2 162.5,99.5 L 162.5,101.8 L 135.8,96.5
+                  L 135.8,93.8 C 141.2,93.2 142.8,90.6 142.8,84.8 L 142.8,39.2
+                  L 120.5,96.5 L 117.5,96.5 L 95.8,39.8 L 95.8,84.8
+                  C 95.8,90.6 98.2,93.2 104.2,93.8 L 104.2,96.5 L 82.5,96.5
+                  L 82.5,93.8 C 88.2,93.2 90.4,90.6 90.4,84.8 L 90.4,39.5
+                  C 90.4,33.8 88.2,31.2 82.5,30.6 Z" />
+              </svg>
+              <div style="font-size: 13.5pt; font-weight: 700; letter-spacing: 0.44em; color: #ffffff; margin-top: 0.2mm; margin-right: -0.44em;">Events</div>
+            </div>
+          </div>
+
+          <div class="header-divider"></div>
+
+          <div class="header-contact-zone">
+            <div class="contact-row">
+              <div class="contact-icon">
+                <svg viewBox="0 0 24 24" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="12" cy="12" r="10.5" fill="none" stroke="#d5b15d" stroke-width="1.4" />
+                  <path fill="#d5b15d" d="M15.9,14.3c-0.7-0.4-1.4-0.6-2.1-0.2c-0.5,0.3-0.9,0.8-1.3,0.7c-1.1-0.4-2.3-1.6-2.7-2.7c-0.1-0.4,0.4-0.8,0.7-1.3c0.4-0.7,0.2-1.4-0.2-2.1c-0.4-0.6-0.9-1.3-1.6-1.3c-0.7,0-1.5,0.6-1.8,1.3c-0.5,1.1-0.1,2.9,1.3,4.8c1.5,1.9,3.4,3.1,4.9,3.1c0.7,0,1.6-0.6,1.9-1.3C17.2,15,16.5,14.6,15.9,14.3z" />
+                </svg>
+              </div>
+              <div class="phone-text">95667 64890 / 63828 91160</div>
+            </div>
+
+            <div class="contact-row">
+              <div class="contact-icon">
+                <svg viewBox="0 0 24 24" width="90%" height="90%" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="igGradHeader" cx="30%" cy="107%" r="150%">
+                      <stop offset="0%" stop-color="#fdf497" />
+                      <stop offset="5%" stop-color="#fdf497" />
+                      <stop offset="45%" stop-color="#fd5949" />
+                      <stop offset="60%" stop-color="#d6249f" />
+                      <stop offset="90%" stop-color="#285AEB" />
+                    </radialGradient>
+                  </defs>
+                  <rect x="1.5" y="1.5" width="21" height="21" rx="5.5" fill="url(#igGradHeader)" />
+                  <rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#ffffff" stroke-width="1.6" />
+                  <circle cx="12" cy="12" r="3.4" fill="none" stroke="#ffffff" stroke-width="1.6" />
+                  <circle cx="16.2" cy="7.8" r="1" fill="#ffffff" />
+                </svg>
+              </div>
+              <div class="ig-text">@em_events_management</div>
+            </div>
+
+            <div class="contact-row address-row">
+              <div class="contact-icon">
+                <svg viewBox="0 0 24 24" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12,2.5 C8.4,2.5 5.5,5.4 5.5,9 C5.5,13.9 12,21.5 12,21.5 C12,21.5 18.5,13.9 18.5,9 C18.5,5.4 15.6,2.5 12,2.5 Z"
+                        fill="none" stroke="#d5b15d" stroke-width="1.5" stroke-linejoin="round" />
+                  <circle cx="12" cy="9" r="2.5" fill="none" stroke="#d5b15d" stroke-width="1.5" />
+                </svg>
+              </div>
+              <div class="addr-text">
+                No:145, Sriperumbudur,<br />
+                Kachipattu, Karukku Street,<br />
+                Chennai 602 105.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cash-bill-label">CASH BILL</div>
+      </header>
+
+      <!-- ==================== BODY ==================== -->
+      <div class="body-area">
+
+        <section class="meta-section">
+          <div class="to-block">
+            <div class="field-line-row">
+              <span class="field-label">To:</span>
+              <input class="line-input" id="toLine1" type="text" aria-label="Customer name" />
+            </div>
+            <input class="full-line-input" id="toLine2" type="text" aria-label="Customer address line 1" />
+            <input class="full-line-input" id="toLine3" type="text" aria-label="Customer address line 2" />
+            <input class="full-line-input" id="toLine4" type="text" aria-label="Customer phone or details" />
+          </div>
+
+          <div class="invoice-block">
+            <div class="field-line-row">
+              <span class="field-label">Invoice No.:</span>
+              <input class="line-input" id="invoiceNo" type="text" aria-label="Invoice number" />
+            </div>
+            <div class="field-line-row">
+              <span class="field-label">Date:</span>
+              <div class="date-lines">
+                <input class="date-input" id="dateDD" type="text" inputmode="numeric" maxlength="2" aria-label="Day" />
+                <span class="date-slash">/</span>
+                <input class="date-input" id="dateMM" type="text" inputmode="numeric" maxlength="2" aria-label="Month" />
+                <span class="date-slash">/</span>
+                <input class="date-input" id="dateYYYY" type="text" inputmode="numeric" maxlength="4" aria-label="Year" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="table-container">
+          <table class="bill-table">
+            <colgroup>
+              <col class="col-sno" />
+              <col class="col-part" />
+              <col class="col-amt" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>S.No</th>
+                <th>Particulars</th>
+                <th>Amount (&#8377;)</th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+            <tbody>
+              <tr class="total-row">
+                <td colspan="2">
+                  <div class="total-wrap">
+                    <div class="total-badge">TOTAL</div>
+                  </div>
+                </td>
+                <td class="total-amt-cell">
+                  <div class="total-amt-inner">
+                    <span>&#8377;</span>
+                    <span id="totalDisplay">0.00</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <section class="lower-section">
+          <div class="notes-box">
+            <div class="notes-title">Notes:</div>
+            <input class="notes-input" id="note1" type="text" aria-label="Note line 1" />
+            <input class="notes-input" id="note2" type="text" aria-label="Note line 2" />
+            <input class="notes-input" id="note3" type="text" aria-label="Note line 3" />
+          </div>
+
+          <div class="thank-you-col">
+            <div class="thank-you-text">Thank You</div>
+            <div class="thank-you-ornament">
+              <span class="orn-line"></span>
+              <span class="orn-dot"></span>
+              <span class="orn-line"></span>
+            </div>
+          </div>
+
+          <div class="lower-v-divider"></div>
+
+          <div class="sign-col">
+            <div class="sign-line"></div>
+            <div class="sign-company">For <strong>EM Events</strong></div>
+            <div class="sign-role">Proprietor</div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ==================== FOOTER ==================== -->
+      <footer class="footer-wrap">
+        <svg class="footer-bg-svg" viewBox="0 0 210 41.5" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="footerShapeClip">
+              <path d="M 0,9.5 L 67.5,9.5 L 76.5,0.8 L 133.5,0.8 L 142.5,9.5 L 210,9.5 L 210,41.5 L 0,41.5 Z" />
+            </clipPath>
+            <linearGradient id="goldStrokeFooter" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#b99344" />
+              <stop offset="50%" stop-color="#e1c378" />
+              <stop offset="100%" stop-color="#b99344" />
+            </linearGradient>
+          </defs>
+
+          <path d="M 0,9.5 L 67.5,9.5 L 76.5,0.8 L 133.5,0.8 L 142.5,9.5 L 210,9.5 L 210,41.5 L 0,41.5 Z" fill="#060606" />
+
+          <g clip-path="url(#footerShapeClip)" fill="none" stroke="#9e8145" stroke-opacity="0.21" stroke-width="0.27">
+            <path d="M -10,13 C 18,22 40,8 70,18 C 98,27 120,10 150,20 C 178,29 196,14 220,22" />
+            <path d="M -10,18 C 16,27 42,13 72,23 C 100,32 124,15 154,25 C 180,34 198,19 220,27" />
+            <path d="M -10,23 C 16,32 44,18 74,28 C 102,37 128,20 158,30 C 182,38 200,24 220,32" />
+            <path d="M -10,28 C 18,36 46,23 76,33 C 104,41 130,25 160,35 C 185,43 202,29 220,37" />
+            <path d="M -10,33 C 20,40 48,28 78,38 C 106,45 132,30 162,40 C 188,47 204,34 220,41" />
+            <path d="M -10,37 C 22,44 50,33 80,42 C 108,49 134,35 164,44 C 190,50 206,38 220,45" />
+            <path d="M -8,8 C 12,18 24,30 48,34" />
+            <path d="M 160,8 C 182,16 196,26 218,34" />
+          </g>
+
+          <path d="M 0,9.5 L 67.5,9.5 L 76.5,0.8 L 133.5,0.8 L 142.5,9.5 L 210,9.5"
+                fill="none" stroke="url(#goldStrokeFooter)" stroke-width="0.62" stroke-linejoin="miter" />
+        </svg>
+
+        <div class="footer-content">
+          <svg width="29mm" height="16.8mm" viewBox="0 0 180 108" xmlns="http://www.w3.org/2000/svg">
+            <g fill="#d5b15d">
+              <rect x="82.8" y="2" width="3.4" height="19.5" rx="0.3" />
+              <rect x="77" y="7.8" width="15" height="3.2" rx="0.3" />
+            </g>
+            <path fill="#f5f5f5" d="
+              M 26,28 L 76,28 L 78,42 L 75.2,42
+              C 73.2,34.8 68.5,32.2 59.5,32.2 L 45.2,32.2 L 45.2,57.5 L 57.5,57.5
+              C 62.2,57.5 64.5,55.8 65.5,51.2 L 68.2,51.2 L 68.2,69 L 65.5,69
+              C 64.5,64.2 62.2,62.3 57.5,62.3 L 45.2,62.3 L 45.2,91.8 L 61.5,91.8
+              C 70.8,91.8 75.8,88.8 78.6,79.5 L 81.4,79.5 L 78.8,96.5 L 26,96.5
+              L 26,93.8 C 31.8,93.2 34.2,90.8 34.2,85.2 L 34.2,39.2
+              C 34.2,33.6 31.8,31.2 26,30.6 Z" />
+            <path fill="#f5f5f5" d="
+              M 82.5,28 L 103.5,28 L 122.2,78.8 L 141.5,28 L 161,28 L 161,30.6
+              C 155.4,31.2 153.2,33.8 153.2,39.5 L 153.2,87.5
+              C 153.2,93.8 155.8,97.2 162.5,99.5 L 162.5,101.8 L 135.8,96.5
+              L 135.8,93.8 C 141.2,93.2 142.8,90.6 142.8,84.8 L 142.8,39.2
+              L 120.5,96.5 L 117.5,96.5 L 95.8,39.8 L 95.8,84.8
+              C 95.8,90.6 98.2,93.2 104.2,93.8 L 104.2,96.5 L 82.5,96.5
+              L 82.5,93.8 C 88.2,93.2 90.4,90.6 90.4,84.8 L 90.4,39.5
+              C 90.4,33.8 88.2,31.2 82.5,30.6 Z" />
+          </svg>
+          <div style="font-size: 8.6pt; font-weight: 700; letter-spacing: 0.44em; color: #ffffff; margin-top: 0.1mm; margin-right: -0.44em;">Events</div>
+
+          <div class="footer-contacts">
+            <div class="footer-line-row">
+              <div class="footer-side-rule left">
+                <span class="side-bar"></span>
+                <span class="side-dot"></span>
+              </div>
+
+              <div class="footer-contact-item">
+                <svg viewBox="0 0 24 24" width="4.4mm" height="4.4mm" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="12" cy="12" r="10.5" fill="none" stroke="#d5b15d" stroke-width="1.4" />
+                  <path fill="#d5b15d" d="M15.9,14.3c-0.7-0.4-1.4-0.6-2.1-0.2c-0.5,0.3-0.9,0.8-1.3,0.7c-1.1-0.4-2.3-1.6-2.7-2.7c-0.1-0.4,0.4-0.8,0.7-1.3c0.4-0.7,0.2-1.4-0.2-2.1c-0.4-0.6-0.9-1.3-1.6-1.3c-0.7,0-1.5,0.6-1.8,1.3c-0.5,1.1-0.1,2.9,1.3,4.8c1.5,1.9,3.4,3.1,4.9,3.1c0.7,0,1.6-0.6,1.9-1.3C17.2,15,16.5,14.6,15.9,14.3z" />
+                </svg>
+                <span class="footer-phone-text">95667 64890 / 63828 91160</span>
+              </div>
+
+              <div class="footer-side-rule right">
+                <span class="side-dot"></span>
+                <span class="side-bar"></span>
+              </div>
+            </div>
+
+            <div class="footer-contact-item">
+              <svg viewBox="0 0 24 24" width="4.1mm" height="4.1mm" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="igGradFooter" cx="30%" cy="107%" r="150%">
+                    <stop offset="0%" stop-color="#fdf497" />
+                    <stop offset="5%" stop-color="#fdf497" />
+                    <stop offset="45%" stop-color="#fd5949" />
+                    <stop offset="60%" stop-color="#d6249f" />
+                    <stop offset="90%" stop-color="#285AEB" />
+                  </radialGradient>
+                </defs>
+                <rect x="1.5" y="1.5" width="21" height="21" rx="5.5" fill="url(#igGradFooter)" />
+                <rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#ffffff" stroke-width="1.6" />
+                <circle cx="12" cy="12" r="3.4" fill="none" stroke="#ffffff" stroke-width="1.6" />
+                <circle cx="16.2" cy="7.8" r="1" fill="#ffffff" />
+              </svg>
+              <span class="footer-ig-text">@em_events_management</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ==================== VIEW OLD BILLS MODAL ==================== -->
+  <div class="modal-backdrop" id="oldBillsModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="oldBillsTitle">View Old Bills</div>
+        <button type="button" class="modal-close" onclick="closeOldBillsModal()">Close</button>
+      </div>
+      <div class="modal-search-bar">
+        <input type="text" class="modal-search-input" id="billSearchInput" placeholder="Search by customer, invoice no, date, or item..." oninput="renderOldBillsList()" />
+      </div>
+      <div class="modal-body" id="oldBillsList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PREVIEW SAVED BILL MODAL ==================== -->
+  <div class="modal-backdrop" id="previewModal" aria-hidden="true">
+    <div class="modal-card preview-wide">
+      <div class="modal-header">
+        <div class="modal-title" id="previewTitle">Bill Preview</div>
+        <button type="button" class="modal-close" onclick="closePreviewModal()">Close</button>
+      </div>
+      <div class="preview-actions-bar">
+        <button type="button" class="act-edit" onclick="editPreviewedBill()">Edit Bill</button>
+        <button type="button" class="act-view" onclick="exportPreviewedBill('print')">Print / PDF</button>
+        <button type="button" class="act-view" onclick="exportPreviewedBill('save')">Save PNG</button>
+        <button type="button" class="act-view" onclick="exportPreviewedBill('share')">Share</button>
+        <button type="button" class="act-delete" onclick="deletePreviewedBill()">Delete</button>
+      </div>
+      <div class="preview-scroll">
+        <div id="previewStage"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-banner" id="toastBanner"></div>
+
+  </div><!-- /.app-shell -->
+
+  <script>
+    const AUTH_SESSION_KEY = 'em_events_auth_session_v1';
+    const AUTH_USER_ID = 'Admin-Bypass';
+    const AUTH_PASSWORD = 'Admin@123';
+
+    const DEFAULT_ROWS = 15;
+    const DRAFT_KEY = 'em_events_bill_draft_v2';
+    const SAVED_BILLS_KEY = 'em_events_saved_bills_v1';
+    const itemsBody = document.getElementById('itemsBody');
+    const metaIds = ['toLine1', 'toLine2', 'toLine3', 'toLine4', 'invoiceNo', 'dateDD', 'dateMM', 'dateYYYY', 'note1', 'note2', 'note3'];
+
+    let fitZoomMode = true;
+    let editingBillId = null;
+    let previewingBillId = null;
+    let toastTimer = null;
+
+    const formatMoney = (val) =>
+      (Number(val) || 0).toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function applyZoom() {
+      const bill = document.getElementById('bill');
+      const zoomBtn = document.getElementById('zoomBtn');
+      const available = window.innerWidth - 16;
+      if (fitZoomMode && available < 794) {
+        const scale = Math.max(0.38, available / 794);
+        bill.style.zoom = scale.toFixed(4);
+        zoomBtn.textContent = 'Zoom: Fit';
+      } else {
+        bill.style.zoom = '1';
+        zoomBtn.textContent = fitZoomMode ? 'Zoom: Fit' : 'Zoom: 100%';
+      }
+    }
+
+    function toggleZoom() {
+      fitZoomMode = !fitZoomMode;
+      applyZoom();
+    }
+
+    window.addEventListener('resize', applyZoom);
+
+    function addRow(description = '', amount = '', skipSave = false) {
+      const tr = document.createElement('tr');
+      tr.className = 'item-row';
+      tr.innerHTML = `
+        <td class="sno-cell"></td>
+        <td>
+          <div class="part-cell-inner">
+            <textarea class="part-input" rows="1" placeholder="Type particular / description"></textarea>
+            <button type="button" class="remove-row" title="Remove row" aria-label="Remove row" onclick="removeRow(this)">×</button>
+          </div>
+        </td>
+        <td>
+          <div class="amt-cell-inner">
+            <span class="rupee-prefix">&#8377;</span>
+            <input class="amount-input" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" aria-label="Amount" />
+          </div>
+        </td>
+      `;
+
+      const textarea = tr.querySelector('.part-input');
+      const amtInput = tr.querySelector('.amount-input');
+
+      textarea.value = description;
+      amtInput.value = amount;
+
+      const autoResize = () => {
+        textarea.style.height = 'auto';
+        textarea.style.height = Math.max(20, textarea.scrollHeight) + 'px';
+      };
+
+      textarea.addEventListener('input', () => {
+        autoResize();
+        saveDraft();
+      });
+
+      amtInput.addEventListener('input', () => {
+        updateTotal();
+        saveDraft();
+      });
+
+      itemsBody.appendChild(tr);
+      renumberRows();
+      updateTotal();
+      if (description) autoResize();
+      if (!skipSave) saveDraft();
+    }
+
+    function removeRow(btn) {
+      if (itemsBody.children.length <= 1) {
+        const row = btn.closest('tr');
+        row.querySelector('.part-input').value = '';
+        row.querySelector('.amount-input').value = '';
+        updateTotal();
+        saveDraft();
+        return;
+      }
+      btn.closest('tr').remove();
+      renumberRows();
+      updateTotal();
+      saveDraft();
+    }
+
+    function renumberRows() {
+      [...itemsBody.children].forEach((tr, idx) => {
+        tr.querySelector('.sno-cell').textContent = idx + 1;
+      });
+    }
+
+    function calculateSum(rows) {
+      return rows.reduce((sum, r) => {
+        const num = parseFloat(r.a);
+        return sum + (Number.isNaN(num) ? 0 : num);
+      }, 0);
+    }
+
+    function updateTotal() {
+      const inputs = itemsBody.querySelectorAll('.amount-input');
+      let sum = 0;
+      inputs.forEach((input) => {
+        const num = parseFloat(input.value);
+        if (!Number.isNaN(num)) sum += num;
+      });
+      document.getElementById('totalDisplay').textContent = formatMoney(sum);
+    }
+
+    function setTodayDate() {
+      const today = new Date();
+      document.getElementById('dateDD').value = String(today.getDate()).padStart(2, '0');
+      document.getElementById('dateMM').value = String(today.getMonth() + 1).padStart(2, '0');
+      document.getElementById('dateYYYY').value = String(today.getFullYear());
+    }
+
+    function collectCurrentBillData() {
+      const meta = {};
+      metaIds.forEach((id) => {
+        meta[id] = document.getElementById(id).value;
+      });
+      const rows = [...itemsBody.children].map((tr) => ({
+        d: tr.querySelector('.part-input').value,
+        a: tr.querySelector('.amount-input').value
+      }));
+      return {
+        meta,
+        rows,
+        total: calculateSum(rows)
+      };
+    }
+
+    function hasBillContent(data) {
+      const m = data.meta;
+      const hasMeta = [m.toLine1, m.toLine2, m.toLine3, m.toLine4, m.invoiceNo, m.note1, m.note2, m.note3]
+        .some((v) => v && v.trim() !== '');
+      const hasRows = data.rows.some((r) => (r.d && r.d.trim() !== '') || (r.a && String(r.a).trim() !== ''));
+      return hasMeta || hasRows;
+    }
+
+    function updateEditingUI() {
+      const pill = document.getElementById('editingPill');
+      const label = document.getElementById('editingLabel');
+      const saveBtn = document.getElementById('saveBillBtn');
+      if (editingBillId) {
+        const inv = document.getElementById('invoiceNo').value.trim();
+        label.textContent = inv ? `Editing #${inv}` : 'Editing Old Bill';
+        pill.classList.add('visible');
+        saveBtn.textContent = 'Update Bill';
+      } else {
+        pill.classList.remove('visible');
+        saveBtn.textContent = 'Save Bill';
+      }
+    }
+
+    function saveDraft() {
+      try {
+        const data = collectCurrentBillData();
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({
+          editingBillId,
+          meta: data.meta,
+          rows: data.rows
+        }));
+      } catch (_) {}
+      updateEditingUI();
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.rows) || data.rows.length === 0) return false;
+        editingBillId = data.editingBillId || null;
+        metaIds.forEach((id) => {
+          if (data.meta && typeof data.meta[id] === 'string') {
+            document.getElementById(id).value = data.meta[id];
+          }
+        });
+        itemsBody.innerHTML = '';
+        data.rows.forEach((r) => addRow(r.d || '', r.a || '', true));
+        updateEditingUI();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function getSavedBills() {
+      try {
+        const raw = localStorage.getItem(SAVED_BILLS_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function setSavedBills(list) {
+      localStorage.setItem(SAVED_BILLS_KEY, JSON.stringify(list));
+      updateOldBillsBadge();
+    }
+
+    function updateOldBillsBadge() {
+      const count = getSavedBills().length;
+      document.getElementById('oldBillsBtn').textContent = `View Old Bills (${count})`;
+    }
+
+    function saveCurrentBill(silent = false) {
+      const data = collectCurrentBillData();
+      if (!hasBillContent(data)) {
+        if (!silent) showToast('Enter customer or particulars before saving');
+        return null;
+      }
+
+      const list = getSavedBills();
+      const now = new Date().toISOString();
+      const existingIdx = editingBillId ? list.findIndex((b) => b.id === editingBillId) : -1;
+
+      let savedRecord;
+      if (existingIdx >= 0) {
+        savedRecord = {
+          ...list[existingIdx],
+          meta: data.meta,
+          rows: data.rows,
+          total: data.total,
+          updatedAt: now
+        };
+        list.splice(existingIdx, 1);
+        list.unshift(savedRecord);
+        if (!silent) showToast('Old bill updated');
+      } else {
+        const newId = 'bill_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        savedRecord = {
+          id: newId,
+          meta: data.meta,
+          rows: data.rows,
+          total: data.total,
+          createdAt: now,
+          updatedAt: now
+        };
+        list.unshift(savedRecord);
+        editingBillId = newId;
+        if (!silent) showToast('Bill saved to Old Bills');
+      }
+
+      setSavedBills(list);
+      saveDraft();
+      return savedRecord;
+    }
+
+    function startNewFromEdit() {
+      clearBillFields();
+      showToast('Started new bill');
+    }
+
+    function clearBillFields() {
+      editingBillId = null;
+      ['toLine1', 'toLine2', 'toLine3', 'toLine4', 'invoiceNo', 'note1', 'note2', 'note3'].forEach((id) => {
+        document.getElementById(id).value = '';
+      });
+      setTodayDate();
+      itemsBody.innerHTML = '';
+      for (let i = 0; i < DEFAULT_ROWS; i++) addRow('', '', true);
+      updateTotal();
+      saveDraft();
+    }
+
+    function resetBill() {
+      if (!confirm('Start a fresh bill? Unsaved changes on the current screen will be cleared.')) return;
+      clearBillFields();
+      showToast('Cleared for new bill');
+    }
+
+    function loadBillIntoEditor(bill) {
+      editingBillId = bill.id;
+      metaIds.forEach((id) => {
+        document.getElementById(id).value = (bill.meta && bill.meta[id]) || '';
+      });
+      itemsBody.innerHTML = '';
+      const rows = Array.isArray(bill.rows) && bill.rows.length ? bill.rows : [];
+      rows.forEach((r) => addRow(r.d || '', r.a || '', true));
+      while (itemsBody.children.length < DEFAULT_ROWS) {
+        addRow('', '', true);
+      }
+      updateTotal();
+      saveDraft();
+      closePreviewModal();
+      closeOldBillsModal();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Loaded bill for editing');
+    }
+
+    function deleteSavedBill(billId) {
+      if (!confirm('Delete this saved bill permanently?')) return;
+      const list = getSavedBills().filter((b) => b.id !== billId);
+      setSavedBills(list);
+      if (editingBillId === billId) {
+        editingBillId = null;
+        saveDraft();
+      }
+      if (previewingBillId === billId) {
+        closePreviewModal();
+      }
+      renderOldBillsList();
+      showToast('Bill deleted');
+    }
+
+    function openOldBillsModal() {
+      document.getElementById('billSearchInput').value = '';
+      renderOldBillsList();
+      document.getElementById('oldBillsModal').classList.add('open');
+      document.getElementById('oldBillsModal').setAttribute('aria-hidden', 'false');
+    }
+
+    function closeOldBillsModal() {
+      document.getElementById('oldBillsModal').classList.remove('open');
+      document.getElementById('oldBillsModal').setAttribute('aria-hidden', 'true');
+    }
+
+    function renderOldBillsList() {
+      const container = document.getElementById('oldBillsList');
+      const query = (document.getElementById('billSearchInput').value || '').trim().toLowerCase();
+      const allBills = getSavedBills();
+      document.getElementById('oldBillsTitle').textContent = `View Old Bills (${allBills.length})`;
+
+      const filtered = allBills.filter((b) => {
+        if (!query) return true;
+        const m = b.meta || {};
+        const itemText = (b.rows || []).map((r) => r.d || '').join(' ');
+        const haystack = [
+          m.toLine1, m.toLine2, m.invoiceNo,
+          `${m.dateDD}/${m.dateMM}/${m.dateYYYY}`,
+          itemText, m.note1, m.note2, m.note3
+        ].join(' ').toLowerCase();
+        return haystack.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">${
+          allBills.length === 0
+            ? 'No saved bills yet.<br/>Tap <strong>Save Bill</strong>, <strong>Print / PDF</strong>, <strong>Save PNG</strong>, or <strong>Share</strong> to store a generated bill.'
+            : 'No matching bills found for your search.'
+        }</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      filtered.forEach((b) => {
+        const m = b.meta || {};
+        const customer = (m.toLine1 || '').trim() || 'Walk-in Customer';
+        const inv = (m.invoiceNo || '').trim();
+        const dateStr = [m.dateDD, m.dateMM, m.dateYYYY].filter(Boolean).join('/') || 'No Date';
+        const nonEmptyItems = (b.rows || []).filter((r) => (r.d || '').trim() || (r.a || '').trim());
+        const itemNames = nonEmptyItems.map((r) => (r.d || '').trim()).filter(Boolean).slice(0, 3).join(', ');
+        const summary = nonEmptyItems.length
+          ? `${nonEmptyItems.length} item${nonEmptyItems.length > 1 ? 's' : ''}${itemNames ? ' • ' + itemNames : ''}`
+          : 'No items listed';
+
+        const card = document.createElement('div');
+        card.className = 'bill-card';
+
+        const top = document.createElement('div');
+        top.className = 'bill-card-top';
+        const custEl = document.createElement('div');
+        custEl.className = 'bill-card-customer';
+        custEl.textContent = customer;
+        const totalEl = document.createElement('div');
+        totalEl.className = 'bill-card-total';
+        totalEl.textContent = `₹ ${formatMoney(b.total)}`;
+        top.appendChild(custEl);
+        top.appendChild(totalEl);
+
+        const metaEl = document.createElement('div');
+        metaEl.className = 'bill-card-meta';
+        const invSpan = document.createElement('span');
+        invSpan.className = 'bill-badge';
+        invSpan.textContent = inv ? `INV #${inv}` : 'NO INV #';
+        const dateSpan = document.createElement('span');
+        dateSpan.textContent = `Date: ${dateStr}`;
+        metaEl.appendChild(invSpan);
+        metaEl.appendChild(dateSpan);
+
+        const sumEl = document.createElement('div');
+        sumEl.className = 'bill-card-summary';
+        sumEl.textContent = summary;
+
+        const actions = document.createElement('div');
+        actions.className = 'bill-card-actions';
+
+        const viewBtn = document.createElement('button');
+        viewBtn.type = 'button';
+        viewBtn.className = 'act-view';
+        viewBtn.textContent = 'View';
+        viewBtn.onclick = () => openPreviewModal(b.id);
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'act-edit';
+        editBtn.textContent = 'Edit';
+        editBtn.onclick = () => loadBillIntoEditor(b);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'act-delete';
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = () => deleteSavedBill(b.id);
+
+        actions.appendChild(viewBtn);
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        card.appendChild(top);
+        card.appendChild(metaEl);
+        card.appendChild(sumEl);
+        card.appendChild(actions);
+        container.appendChild(card);
+      });
+    }
+
+    function buildBillElementFromData(data) {
+      const clone = document.getElementById('bill').cloneNode(true);
+      clone.removeAttribute('id');
+      clone.removeAttribute('style');
+
+      const m = data.meta || {};
+      metaIds.forEach((id) => {
+        const el = clone.querySelector('#' + id);
+        if (el) {
+          el.value = m[id] || '';
+          el.setAttribute('value', m[id] || '');
+          el.setAttribute('readonly', 'readonly');
+          el.removeAttribute('id');
+        }
+      });
+
+      const tbody = clone.querySelector('#itemsBody');
+      tbody.removeAttribute('id');
+      tbody.innerHTML = '';
+
+      const rows = Array.isArray(data.rows) && data.rows.length ? data.rows : [];
+      const rowCount = Math.max(DEFAULT_ROWS, rows.length);
+      for (let i = 0; i < rowCount; i++) {
+        const r = rows[i] || { d: '', a: '' };
+        const tr = document.createElement('tr');
+        tr.className = 'item-row';
+
+        const tdSno = document.createElement('td');
+        tdSno.className = 'sno-cell';
+        tdSno.textContent = String(i + 1);
+
+        const tdPart = document.createElement('td');
+        const partWrap = document.createElement('div');
+        partWrap.className = 'part-cell-inner';
+        const partVal = document.createElement('div');
+        partVal.className = 'part-value-print';
+        partVal.textContent = r.d || '';
+        partWrap.appendChild(partVal);
+        tdPart.appendChild(partWrap);
+
+        const tdAmt = document.createElement('td');
+        const amtWrap = document.createElement('div');
+        amtWrap.className = 'amt-cell-inner';
+        const prefix = document.createElement('span');
+        prefix.className = 'rupee-prefix';
+        prefix.textContent = '₹';
+        const amtVal = document.createElement('span');
+        amtVal.className = 'amount-value-print';
+        amtVal.textContent = (r.a !== undefined && String(r.a).trim() !== '') ? formatMoney(r.a) : '';
+        amtWrap.appendChild(prefix);
+        amtWrap.appendChild(amtVal);
+        tdAmt.appendChild(amtWrap);
+
+        tr.appendChild(tdSno);
+        tr.appendChild(tdPart);
+        tr.appendChild(tdAmt);
+        tbody.appendChild(tr);
+      }
+
+      const totalEl = clone.querySelector('#totalDisplay');
+      if (totalEl) {
+        totalEl.textContent = formatMoney(data.total || calculateSum(rows));
+        totalEl.removeAttribute('id');
+      }
+
+      return clone;
+    }
+
+    function openPreviewModal(billId) {
+      const bill = getSavedBills().find((b) => b.id === billId);
+      if (!bill) return;
+      previewingBillId = billId;
+
+      const inv = (bill.meta && bill.meta.invoiceNo || '').trim();
+      const cust = (bill.meta && bill.meta.toLine1 || '').trim() || 'Saved Bill';
+      document.getElementById('previewTitle').textContent = inv ? `Bill #${inv} — ${cust}` : cust;
+
+      const stage = document.getElementById('previewStage');
+      stage.innerHTML = '';
+      const billEl = buildBillElementFromData(bill);
+      const avail = Math.min(window.innerWidth - 44, 794);
+      if (avail < 794) {
+        billEl.style.zoom = Math.max(0.36, avail / 794).toFixed(4);
+      }
+      stage.appendChild(billEl);
+
+      document.getElementById('previewModal').classList.add('open');
+      document.getElementById('previewModal').setAttribute('aria-hidden', 'false');
+    }
+
+    function closePreviewModal() {
+      previewingBillId = null;
+      document.getElementById('previewModal').classList.remove('open');
+      document.getElementById('previewModal').setAttribute('aria-hidden', 'true');
+      document.getElementById('previewStage').innerHTML = '';
+    }
+
+    function editPreviewedBill() {
+      const bill = getSavedBills().find((b) => b.id === previewingBillId);
+      if (bill) loadBillIntoEditor(bill);
+    }
+
+    function deletePreviewedBill() {
+      if (previewingBillId) deleteSavedBill(previewingBillId);
+    }
+
+    function exportPreviewedBill(mode) {
+      const bill = getSavedBills().find((b) => b.id === previewingBillId);
+      if (!bill) return;
+      const inv = (bill.meta && bill.meta.invoiceNo || '').trim();
+      const baseName = inv ? `EM-Events-Bill-${inv}` : 'EM-Events-Cash-Bill';
+      const billEl = buildBillElementFromData(bill);
+      const snapshot = wrapSnapshotHtml(billEl);
+
+      if (mode === 'print') {
+        const printSnap = wrapSnapshotHtml(billEl, 1, 794);
+        if (window.AndroidBridge && typeof window.AndroidBridge.printSnapshot === 'function') {
+          window.AndroidBridge.printSnapshot(printSnap, baseName);
+        } else {
+          loadBillIntoEditor(bill);
+          setTimeout(() => window.print(), 150);
+        }
+      } else {
+        if (window.AndroidBridge) {
+          if (mode === 'share') {
+            window.AndroidBridge.shareBillImage(snapshot, baseName);
+          } else {
+            window.AndroidBridge.saveBillImage(snapshot, baseName);
+          }
+        } else {
+          loadBillIntoEditor(bill);
+          setTimeout(() => window.print(), 150);
+        }
+      }
+    }
+
+    function getFileBaseName() {
+      const inv = document.getElementById('invoiceNo').value.trim();
+      return inv ? `EM-Events-Bill-${inv}` : 'EM-Events-Cash-Bill';
+    }
+
+    function handlePrint() {
+      saveCurrentBill(true);
+      if (window.AndroidBridge && typeof window.AndroidBridge.printBill === 'function') {
+        window.AndroidBridge.printBill(getFileBaseName());
+      } else {
+        window.print();
+      }
+    }
+
+    function wrapSnapshotHtml(billElement, zoomLevel = 2, bodyWidthPx = 1588) {
+      billElement.removeAttribute('style');
+      const styleText = document.querySelector('style').textContent;
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=${bodyWidthPx}, initial-scale=1.0" />
+  <style>
+    ${styleText}
+    html, body {
+      width: ${bodyWidthPx}px;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0;
+      box-shadow: none;
+      zoom: ${zoomLevel} !important;
+    }
+    input::placeholder {
+      color: transparent !important;
+    }
+  </style>
+</head>
+<body>
+  ${billElement.outerHTML}
+</body>
+</html>`;
+    }
+
+    function buildExportSnapshotHtml() {
+      const data = collectCurrentBillData();
+      const billEl = buildBillElementFromData(data);
+      return wrapSnapshotHtml(billEl, 2, 1588);
+    }
+
+    window.onExportFinished = function () {
+      const saveBtn = document.getElementById('saveImgBtn');
+      const shareBtn = document.getElementById('shareImgBtn');
+      saveBtn.disabled = false;
+      shareBtn.disabled = false;
+      saveBtn.textContent = 'Save PNG';
+      shareBtn.textContent = 'Share';
+    };
+
+    async function handleSaveImage(shareAfterSave) {
+      saveCurrentBill(true);
+      const saveBtn = document.getElementById('saveImgBtn');
+      const shareBtn = document.getElementById('shareImgBtn');
+
+      if (window.AndroidBridge) {
+        saveBtn.disabled = true;
+        shareBtn.disabled = true;
+        if (shareAfterSave) {
+          shareBtn.textContent = 'Preparing...';
+        } else {
+          saveBtn.textContent = 'Saving...';
+        }
+        const snapshot = buildExportSnapshotHtml();
+        if (shareAfterSave) {
+          window.AndroidBridge.shareBillImage(snapshot, getFileBaseName());
+        } else {
+          window.AndroidBridge.saveBillImage(snapshot, getFileBaseName());
+        }
+      } else {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Preparing...';
+        try {
+          if (!window.html2canvas) {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement('script');
+              s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+              s.onload = resolve;
+              s.onerror = reject;
+              document.head.appendChild(s);
+            });
+          }
+          const bill = document.getElementById('bill');
+          const prevZoom = bill.style.zoom;
+          bill.style.zoom = '1';
+          bill.querySelectorAll('.remove-row').forEach((b) => (b.style.display = 'none'));
+          const canvas = await window.html2canvas(bill, {
+            scale: 2,
+            backgroundColor: '#ffffff',
+            useCORS: true
+          });
+          bill.style.zoom = prevZoom;
+          bill.querySelectorAll('.remove-row').forEach((b) => (b.style.display = ''));
+          const a = document.createElement('a');
+          a.download = getFileBaseName() + '.png';
+          a.href = canvas.toDataURL('image/png');
+          a.click();
+          showToast('Image downloaded');
+        } catch (_) {
+          alert('Bill saved to Old Bills! Image export on desktop requires internet; you can always use "Print / PDF" offline.');
+        } finally {
+          window.onExportFinished();
+        }
+      }
+    }
+
+    window.handleAndroidBack = function () {
+      if (document.getElementById('loginOverlay').classList.contains('active')) {
+        return false;
+      }
+      if (document.getElementById('previewModal').classList.contains('open')) {
+        closePreviewModal();
+        return true;
+      }
+      if (document.getElementById('oldBillsModal').classList.contains('open')) {
+        closeOldBillsModal();
+        return true;
+      }
+      return false;
+    };
+
+    function isSessionAuthenticated() {
+      try {
+        const raw = localStorage.getItem(AUTH_SESSION_KEY);
+        if (!raw) return false;
+        const sess = JSON.parse(raw);
+        return Boolean(sess && sess.authenticated === true && sess.userId === AUTH_USER_ID);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function applyAuthView() {
+      const authed = isSessionAuthenticated();
+      const overlay = document.getElementById('loginOverlay');
+      const shell = document.getElementById('appShell');
+      if (authed) {
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+        shell.classList.remove('locked');
+        applyZoom();
+      } else {
+        closePreviewModal();
+        closeOldBillsModal();
+        shell.classList.add('locked');
+        overlay.classList.add('active');
+        overlay.setAttribute('aria-hidden', 'false');
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const passInput = document.getElementById('loginPassword');
+      const btn = document.getElementById('togglePassBtn');
+      if (passInput.type === 'password') {
+        passInput.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        passInput.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function handleLogin(event) {
+      if (event) event.preventDefault();
+      const userVal = (document.getElementById('loginUserId').value || '').trim();
+      const passVal = document.getElementById('loginPassword').value || '';
+      const errEl = document.getElementById('loginError');
+
+      if (userVal === AUTH_USER_ID && passVal === AUTH_PASSWORD) {
+        errEl.classList.remove('show');
+        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+          authenticated: true,
+          userId: AUTH_USER_ID,
+          loginAt: new Date().toISOString()
+        }));
+        document.getElementById('loginPassword').value = '';
+        applyAuthView();
+        showToast('Signed in as ' + AUTH_USER_ID);
+      } else {
+        errEl.classList.add('show');
+      }
+      return false;
+    }
+
+    function handleLogout() {
+      if (!confirm('Log out of EM Events Bill Maker?')) return;
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      document.getElementById('loginUserId').value = '';
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginError').classList.remove('show');
+      applyAuthView();
+    }
+
+    // Wire meta auto-save
+    metaIds.forEach((id) => {
+      document.getElementById(id).addEventListener('input', saveDraft);
+    });
+
+    // Initialize
+    if (!loadDraft()) {
+      setTodayDate();
+      for (let i = 0; i < DEFAULT_ROWS; i++) addRow('', '', true);
+    }
+    updateOldBillsBadge();
+    applyAuthView();
+  </script>
+</body>
+</html>
